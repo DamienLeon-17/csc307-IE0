@@ -1,0 +1,13 @@
+{
+  "name": "express-backend",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "backend.js",
+  "scripts": {
+    "dev": "npx nodemon backend.js",
+    "start": "node backend.js"
+  },
+  "dependencies": {
+    "express": "^5.2.1"
+  }
+}
