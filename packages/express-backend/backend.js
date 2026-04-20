@@ -1,8 +1,10 @@
 import express from "express";
+import cors from "cors";
 
 const app = express();
 const port = 8000;
 
+app.use(cors());
 app.use(express.json());
 
 const users = {
@@ -14,6 +16,10 @@ const users = {
 		      { id: "zap555", name: "Dennis", job: "Bartender" }
 		    ]
 };
+
+function generateId() {
+	  return Math.floor(Math.random() * 1000000).toString();
+}
 
 const findUserByName = (name) =>
 	  users.users_list.filter(user => user.name === name);
@@ -34,46 +40,15 @@ const deleteUserById = (id) => {
 	  return true;
 };
 
-const findUserByNameAndJob = (name, job) =>
-	  users.users_list.filter(
-		      user => user.name === name && user.job === job
-		    );
-
-app.get("/", (req, res) => {
-	  res.send("Hello World!");
-});
-
 app.get("/users", (req, res) => {
-	  const { name, job } = req.query;
-
-	  if (name && job) {
-		      return res.send({
-			            users_list: findUserByNameAndJob(name, job)
-			          });
-		    }
-
-	  if (name) {
-		      return res.send({
-			            users_list: findUserByName(name)
-			          });
-		    }
-
-	  res.send(users);
-});
-
-app.get("/users/:id", (req, res) => {
-	  const id = req.params.id;
-	  const user = findUserById(id);
-
-	  if (!user) {
-		      return res.status(404).send("User not found");
-		    }
-
-	  res.send(user);
+	  res.json(users);
 });
 
 app.post("/users", (req, res) => {
-	  const newUser = req.body;
+	   const newUser = {
+	          id: generateId(),
+		  ...req.body,
+	   };
 
 	  addUser(newUser);
 	  res.status(201).send(newUser);
@@ -88,7 +63,7 @@ app.delete("/users/:id", (req, res) => {
 		      return res.status(404).send("User not found");
 		    }
 
-	  res.send("User deleted successfully");
+	  res.sendStatus(204);
 });
 
 app.listen(port, () => {
