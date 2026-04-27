@@ -1,5 +1,24 @@
 import express from "express";
 import cors from "cors";
+import dotenv from "dotenv";
+import mongoose from "mongoose";
+import {
+	  getUsers,
+	  createUser,
+	  deleteUserById,
+	  findUserByNameAndJob
+} from "./services/user-service.js";
+
+dotenv.config();
+
+const { MONGO_CONNECTION_STRING } = process.env;
+
+mongoose.set("debug", true);
+
+mongoose
+  .connect(MONGO_CONNECTION_STRING + "users")
+  .then(() => console.log("Connected to MongoDB"))
+  .catch((err) => console.log(err));
 
 const app = express();
 const port = 8000;
@@ -7,63 +26,40 @@ const port = 8000;
 app.use(cors());
 app.use(express.json());
 
-const users = {
-	  users_list: [
-		      { id: "xyz789", name: "Charlie", job: "Janitor" },
-		      { id: "abc123", name: "Mac", job: "Bouncer" },
-		      { id: "ppp222", name: "Mac", job: "Professor" },
-		      { id: "yat999", name: "Dee", job: "Aspring actress" },
-		      { id: "zap555", name: "Dennis", job: "Bartender" }
-		    ]
-};
-
-function generateId() {
-	  return Math.floor(Math.random() * 1000000).toString();
-}
-
-const findUserByName = (name) =>
-	  users.users_list.filter(user => user.name === name);
-
-const findUserById = (id) =>
-	  users.users_list.find(user => user.id === id);
-
-const addUser = (user) => {
-	  users.users_list.push(user);
-	  return user;
-};
-
-const deleteUserById = (id) => {
-	  const index = users.users_list.findIndex(user => user.id === id);
-	  if (index === -1) return false;
-
-	  users.users_list.splice(index, 1);
-	  return true;
-};
-
 app.get("/users", (req, res) => {
-	  res.json(users);
+	  const { name, job } = req.query;
+
+	  if (name && job) {
+		      findUserByNameAndJob(name, job)
+		        .then((users) => res.json(users))
+		        .catch((err) => res.status(500).send(err));
+		    } else {
+			        getUsers()
+			          .then((users) => res.json(users))
+			          .catch((err) => res.status(500).send(err));
+			      }
 });
 
 app.post("/users", (req, res) => {
-	   const newUser = {
-	          id: generateId(),
-		  ...req.body,
-	   };
+	  createUser(req.body)
+	    .then((user) => res.status(201).send(user))
+	    .catch((err) => res.status(500).send(err));
+});
 
-	  addUser(newUser);
-	  res.status(201).send(newUser);
+app.get("/users/:id", (req, res) => {
+	  getUsers()
+	    .then((users) => {
+		          const user = users.find((u) => u._id.toString() === req.params.id);
+		          if (!user) return res.status(404).send("User not found");
+		          res.json(user);
+		        })
+	    .catch((err) => res.status(500).send(err));
 });
 
 app.delete("/users/:id", (req, res) => {
-	  const id = req.params.id;
-
-	  const deleted = deleteUserById(id);
-
-	  if (!deleted) {
-		      return res.status(404).send("User not found");
-		    }
-
-	  res.sendStatus(204);
+	  deleteUserById(req.params.id)
+	    .then(() => res.sendStatus(204))
+	    .catch((err) => res.status(500).send(err));
 });
 
 app.listen(port, () => {

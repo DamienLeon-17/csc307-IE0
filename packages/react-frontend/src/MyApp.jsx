@@ -12,7 +12,7 @@ function MyApp() {
 	  useEffect(() => {
 		      fetchUsers()
 		        .then((res) => res.json())
-		        .then((json) => setCharacters(json["users_list"]))
+		        .then((json) => setCharacters(json))
 		        .catch((error) => console.log(error));
 		    }, []);
  function postUser(person) {
@@ -46,7 +46,7 @@ function MyApp() {
 	        })
 	    .then((res) => {
 	        if (res.status === 204) {
-	              setCharacters(prev => prev.filter(char => char.id !== id));
+	              setCharacters((prev) => prev.filter((char) => char._id !== id));
 	      } else {
 	              throw new Error("Delete failed");
               }
@@ -56,7 +56,7 @@ function MyApp() {
       	  return (
 		      <div className="container">
 		        <Table
-		          characterData={characters}
+		          characters={characters}
 		          removeCharacter={removeOneCharacter}
 		        />
 		        <Form handleSubmit={updateList} />
